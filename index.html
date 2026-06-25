@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="保险入职">
+<title>保险入职 — Rida 的培训工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --nav-w: 240px;
+  --nav-collapsed-w: 0px;
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --primary-dark: #1d4ed8;
+  --accent: #06b6d4;
+  --accent-light: #cffafe;
+  --orange: #f59e0b;
+  --orange-light: #fef3c7;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --green: #10b981;
+  --green-light: #d1fae5;
+  --purple: #8b5cf6;
+  --purple-light: #ede9fe;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --sidebar-bg: #1e293b;
+  --sidebar-text: #cbd5e1;
+  --sidebar-hover: #334155;
+  --sidebar-active: #2563eb;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --transition: .2s ease;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+  display: flex;
+  line-height: 1.6;
+}
+
+/* ========== Sidebar ========== */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--nav-w);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition);
+  overflow: hidden;
+}
+.sidebar.collapsed { transform: translateX(-100%); }
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sidebar-header .logo {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-header .logo span { background: var(--primary); padding: 0 8px; border-radius: 4px; font-size: 13px; }
+.sidebar-close {
+  background: none; border: none; color: var(--gray-400);
+  cursor: pointer; font-size: 20px; padding: 4px 6px; border-radius: 6px;
+  transition: var(--transition);
+}
+.sidebar-close:hover { background: var(--sidebar-hover); color: #fff; }
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--gray-600); border-radius: 4px; }
+
+.nav-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--gray-400);
+  padding: 16px 20px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sidebar-text);
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  text-decoration: none;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-item.active {
+  background: rgba(37,99,235,.2);
+  color: #fff;
+  border-left-color: var(--primary);
+}
+.nav-item .icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.nav-item .badge.green { background: var(--green); }
+.nav-item .badge.orange { background: var(--orange); }
+
+/* ========== Sidebar Toggle (hamburger) ========== */
+.sidebar-toggle {
+  position: fixed;
+  top: 14px; left: 16px;
+  z-index: 101;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--gray-600);
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sidebar-toggle:hover { background: var(--gray-100); color: var(--gray-800); }
+.sidebar-toggle.shifted { left: calc(var(--nav-w) + 16px); }
+
+/* ========== Main Content ========== */
+.main {
+  flex: 1;
+  margin-left: var(--nav-w);
+  transition: margin-left var(--transition);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.main.expanded { margin-left: 0; }
+
+.content-area {
+  flex: 1;
+  padding: 60px 32px 40px;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (max-width: 768px) {
+  .content-area { padding: 56px 16px 32px; }
+}
+
+/* ========== Home ========== */
+.home-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 100px);
+  text-align: center;
+}
+.home-page h1 {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--gray-800);
+  margin-bottom: 8px;
+}
+.home-page p {
+  color: var(--gray-400);
+  font-size: 16px;
+}
+
+/* ========== Module Page ========== */
+.module-header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--gray-200);
+}
+.module-header h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gray-900);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.module-header .module-icon { font-size: 28px; }
+.module-header .module-sub {
+  font-size: 14px;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+
+/* ========== Collapsible Content ========== */
+.aml-section { margin-bottom: 2px; }
+.aml-section.level-1 { margin-bottom: 20px; }
+.aml-section.level-2 { margin-bottom: 4px; }
+.aml-section.level-3 { margin-bottom: 2px; }
+
+.aml-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+  user-select: none;
+}
+.aml-head:hover { background: var(--gray-100); }
+.aml-head .toggle-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--gray-400);
+  transition: transform var(--transition);
+  margin-top: 3px;
+}
+.aml-head .toggle-icon.open { transform: rotate(90deg); }
+
+.aml-head.level-1 {
+  background: var(--primary-light);
+  border-left: 4px solid var(--primary);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+}
+.aml-head.level-1:hover { background: #bfdbfe; }
+.aml-head.level-1 .toggle-icon { color: var(--primary); }
+
+.aml-head.level-2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-700);
+  padding: 8px 14px 8px 24px;
+}
+.aml-head.level-2 .toggle-icon { font-size: 11px; }
+
+.aml-head.level-3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-600);
+  padding: 6px 14px 6px 38px;
+}
+
+.aml-body {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height .3s ease, opacity .25s ease;
+  opacity: 0;
+}
+.aml-body.open {
+  max-height: 9999px;
+  opacity: 1;
+}
+
+.aml-body .aml-content {
+  padding: 6px 16px 10px 32px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--gray-700);
+}
+.aml-body.level-2-body .aml-content { padding-left: 40px; }
+.aml-body.level-3-body .aml-content { padding-left: 54px; }
+
+.aml-content p { margin-bottom: 6px; }
+.aml-content strong { color: var(--gray-900); font-weight: 600; }
+.aml-content .highlight {
+  background: var(--orange-light);
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: 500;
+  color: #92400e;
+}
+.aml-content .tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.aml-content .tag.red { background: var(--red-light); color: #991b1b; }
+.aml-content .tag.green { background: var(--green-light); color: #065f46; }
+.aml-content .tag.blue { background: var(--primary-light); color: #1e40af; }
+.aml-content .tag.orange { background: var(--orange-light); color: #92400e; }
+
+.aml-content ul, .aml-content ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+.aml-content li { margin-bottom: 3px; }
+
+/* ========== Notes Page ========== */
+.notes-timeline { position: relative; }
+.notes-timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: var(--gray-200);
+}
+
+.note-card {
+  position: relative;
+  margin-left: 48px;
+  margin-bottom: 20px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.note-card:hover { box-shadow: var(--shadow-md); }
+
+.note-card::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  top: 20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #fff;
+  box-shadow: var(--shadow);
+}
+
+.note-time {
+  font-size: 12px;
+  color: var(--gray-400);
+  margin-bottom: 6px;
+}
+.note-text {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--gray-700);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.note-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.note-actions button {
+  background: none;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.note-actions .edit-btn { color: var(--primary); }
+.note-actions .edit-btn:hover { background: var(--primary-light); }
+.note-actions .del-btn { color: var(--red); }
+.note-actions .del-btn:hover { background: var(--red-light); }
+
+.note-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-400);
+}
+.note-empty .icon { font-size: 48px; margin-bottom: 12px; }
+
+.add-note-box {
+  margin-bottom: 28px;
+}
+.add-note-box textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 16px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  resize: vertical;
+  transition: var(--transition);
+}
+.add-note-box textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* ========== Placeholder ========== */
+.placeholder-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+  color: var(--gray-400);
+}
+.placeholder-page .icon { font-size: 56px; margin-bottom: 16px; opacity: .5; }
+.placeholder-page h3 { font-size: 18px; color: var(--gray-500); margin-bottom: 6px; }
+.placeholder-page p { font-size: 14px; }
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gray-800);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transition: all .35s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ========== Page state ========== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ========== Scrollbar ========== */
+.content-area::-webkit-scrollbar { width: 6px; }
+.content-area::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+
+
+/* ========== Search ========== */
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 14px;
+  padding: 7px 10px;
+  background: var(--sidebar-hover);
+  border-radius: 8px;
+  transition: var(--transition);
+}
+.sidebar-search:focus-within {
+  background: #3e4a5c;
+  outline: 1px solid var(--primary);
+}
+.sidebar-search .search-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  opacity: .6;
+}
+.sidebar-search input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+}
+.sidebar-search input::placeholder { color: var(--gray-500); }
+.search-clear {
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.search-clear:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+/* Highlight matches */
+.search-highlight {
+  background: #fbbf24 !important;
+  color: #1f2937 !important;
+  padding: 1px 2px;
+  border-radius: 2px;
+}
+.aml-head .search-highlight {
+  background: #f59e0b !important;
+  color: #1f2937 !important;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 260px;
+    transform: translateX(-100%);
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar.collapsed { transform: translateX(-100%); }
+  .main { margin-left: 0 !important; }
+  .sidebar-toggle { left: 16px !important; }
+  .home-page h1 { font-size: 30px; }
+  .module-header h2 { font-size: 20px; }
+  .aml-head.level-1 { font-size: 15px; }
+  .aml-head.level-2 { padding-left: 16px; font-size: 14px; }
+  .aml-head.level-3 { padding-left: 24px; font-size: 13px; }
+  .aml-body .aml-content { padding-left: 20px; }
+  .note-card { margin-left: 32px; }
+  .note-card::before { left: -24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Toast ===== -->
+<div id="toast" class="toast"></div>
+
+<!-- ===== Sidebar ===== -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">📋 保险入职</div>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-search">
+    <div class="search-icon">🔍</div>
+    <input type="text" id="searchInput" placeholder="搜索内容…" oninput="handleSearch()" spellcheck="false">
+    <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">📚 培训板块</div>
+    <div class="nav-item active" data-page="home" onclick="navigate('home')">
+      <span class="icon">🏠</span> 首页
+    </div>
+    <div class="nav-item" data-page="aml" onclick="navigate('aml')">
+      <span class="icon">🛡️</span> 反洗钱
+      <span class="badge green">已加载</span>
+    </div>
+    <div class="nav-item" data-page="dual" onclick="navigate('dual')">
+      <span class="icon">🎙️</span> 双录
+    </div>
+    <div class="nav-item" data-page="ethics" onclick="navigate('ethics')">
+      <span class="icon">⭐</span> 职业道德
+    </div>
+    <div class="nav-item" data-page="notes" onclick="navigate('notes')">
+      <span class="icon">📝</span> 听课笔记
+      <span id="note-count-badge" class="badge" style="display:none">0</span>
+    </div>
+
+    <div class="nav-section-title">🎯 练习</div>
+    <div class="nav-item" data-page="practice" onclick="navigate('practice')">
+      <span class="icon">🧩</span> 实操熟练
+    </div>
+
+    <div class="nav-section-title">⚙️ 工具</div>
+
+  </nav>
+</aside>
+
+<!-- ===== Sidebar Toggle ===== -->
+<button id="sidebarToggle" class="sidebar-toggle shifted" onclick="toggleSidebar()">☰</button>
+
+<!-- ===== Main Content ===== -->
+<main id="main" class="main">
+  <div class="content-area">
+
+    <!-- ===== Home Page ===== -->
+    <div id="page-home" class="page active">
+      <div class="home-page">
+        <h1>你好啊 Rida</h1>
+        <p>今天想了解什么～</p>
+      </div>
+    </div>
+
+    <!-- ===== 反洗钱 Page ===== -->
+    <div id="page-aml" class="page">
+      <div class="module-header">
+        <h2><span class="module-icon">🛡️</span> 反洗钱合规培训</h2>
+        <div class="module-sub">中国人寿销售人员反洗钱合规培训完整手册</div>
+      </div>
+      <div id="aml-content"></div>
+    </div>
+
+    <!-- ===== 双录 Page ===== -->
+    <div id="page-dual" class="page">
+      <div class="module-header">
+        <h2><span class="module-icon">🎙️</span> 双录</h2>
+        <div class="module-sub">录音录像合规操作指南</div>
+      </div>
+      <div id="dual-content"></div>
+
+    <!-- ===== 职业道德 Page ===== -->
+    <div id="page-ethics" class="page">
+      <div class="module-header">
+        <h2><span class="module-icon">⭐</span> 职业道德</h2>
+        <div class="module-sub">保险从业人员职业道德规范</div>
+      </div>
+      <div class="placeholder-page">
+        <div class="icon">⭐</div>
+        <h3>内容暂未加载</h3>
+        <p>暂未添加，后续再来补充</p>
+      </div>
+
+    <!-- ===== 听课笔记 Page ===== -->
+    <div id="page-notes" class="page">
+      <div class="module-header">
+        <h2><span class="module-icon">📝</span> 听课笔记</h2>
+        <div class="module-sub">按时间线记录你的学习心得</div>
+      </div>
+      <div class="add-note-box">
+        <textarea id="note-input" placeholder="写下你的笔记…"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="addNote()">📌 添加笔记</button>
+        </div>
+      </div>
+      <div id="notes-timeline" class="notes-timeline"></div>
+    </div>
+
+    <!-- ===== 实操熟练 Page ===== -->
+    <div id="page-practice" class="page">
+      <div class="module-header">
+        <h2><span class="module-icon">🧩</span> 实操熟练</h2>
+        <div class="module-sub">待补充</div>
+      </div>
+      <div class="placeholder-page">
+        <div class="icon">🧩</div>
+        <h3>内容待补充</h3>
+        <p>等你之后有了想法，随时可以添加进来</p>
+      </div>
+    </div>
+
+
+  </div>
+</main>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const STORAGE_KEY = 'bxr_rida_data';
+
+// Raw AML content — embedded so it's always available
+const AML_RAW_CONTENT = `前言（课程总起）
+1. 课程定义
+本课程中反洗钱= 反洗钱 + 反恐怖融资合称
+2. 全业务覆盖要求
+业务全环节管控：新契约、保全、理赔、收付费全部流程均落实反洗钱要求
+销售岗位定位：一线业务触点，是公司洗钱风险监测管理不可替代的核心岗位
+外部协同义务：配合监管、公安等有权机关开展反洗钱调查、洗钱案件侦查
+3. 学习三大意义
+客户层面：专业解答客户身份核验、资金核查疑问，获取客户理解与配合
+个人 & 公司层面：依法合规展业，保护自身、直属主管、公司免受各类处罚
+社会层面：净化市场风气，助力社会经济平稳健康发展
+4. 学习目标
+基础认知：识别洗钱风险，掌握反洗钱法律法规基础知识
+监管认知：掌握当前严监管形势，明确反洗钱检查重点、处罚方向
+实操落地：熟记公司内控制度，保障寿险事业长期稳健经营
+5. 课程三大核心目录
+保险公司为什么要开展反洗钱工作（四大维度）
+反洗钱履职不到位的全部后果（国际、经营、监管、内部、刑事五层风险）
+一线销售人员反洗钱实操五大核心工作
+模块一：保险公司开展反洗钱的四大核心理由
+一、反洗钱是法律强制规定的法定义务
+《反洗钱法》：金融机构必须建立客户身份识别、客户资料 & 交易记录留存、大额 / 可疑交易报告三项核心制度；禁止为身份不明客户提供服务、禁止开立匿名 / 假名保单；全员负有保密、举报洗钱线索法定义务。
+《反恐怖主义法》：发现涉恐组织、人员资金资产立即冻结上报；客户拒绝身份核验直接拒办全部保险业务。
+三层守法底层逻辑
+法律由国家强制力（公安、法庭、监狱）保障，违规必然遭受法律制裁；
+无条件遵从现行法律，合规是个人从业、维护职业权益的基础；
+法律与道德相辅相成，反洗钱是保险从业者基本职业道德。
+二、保险是社会资金流转载体，天然处于反洗钱第一线
+洗钱犯罪高度依赖金融机构：纯现金转移、存储受限、易留存物证，不法分子优先利用银行、证券、保险洗白非法资金。
+寿险产品易沦为洗钱工具：寿险保单具备现金价值，犯罪分子通过变更投保人、变更被保险人、变更身故受益人转移非法财产。
+保险金融属性决定岗位责任：保险属于金融业态，天然伴随洗钱风险；销售人员有责任、条件、能力监测资金异常，杜绝沦为犯罪帮凶。
+三、反洗钱助力社会经济发展，优化行业发展环境
+打击上游犯罪，降低社会危害：提前识别洗钱线索，切断贪腐、诈骗、走私、传销等犯罪资金链条，震慑犯罪分子。
+维护市场公平正义：规避洗钱带来的 "破窗效应"，保障公平竞争，稳定税负、增加就业，提升群众安全感、幸福感。
+防范系统性金融风险：监控跨境异常资金流动，减少金融黑天鹅、灰犀牛事件，维护国家宏观金融稳定，带动保险行业整体发展。
+四、反洗钱是公司维护品牌形象、稳健经营的核心要求
+稳定资金运营：阻断非法洗钱资金流入，避免资金大幅波动偏离精算假设，稳定投资收益、降低产品费率。
+守护品牌口碑：提前管控洗钱风险，防止公司被不法分子利用，避免负面舆情、客户信任流失、业务萎缩。
+规避毁灭性案件风险：一旦卷入洗钱、恐怖融资案件，将面临巨额监管处罚、停业整顿、吊销牌照，同时遭受严重法律追责、声誉彻底受损。
+模块二：反洗钱履职不到位的全维度后果
+一、宏观国际层面
+影响 FATF 反洗钱互评估结果，存在被列入高风险名单、遭遇国际金融制裁风险；给境外势力抹黑我国金融环境制造借口，阻碍跨境经贸与双向开放。
+二、企业经营层面
+非法资金投保客户无长期保障需求，会随意退保、保单借款、减保取现；造成公司现金流剧烈波动，衍生流动性风险、战略风险、信用风险，大幅冲击投资收益。
+三、监管行政处罚（《反洗钱法》第三十二条）
+1. 一般 7 类违规行为
+未履行客户身份识别、未留存客户资料 / 交易记录、未报送大额 / 可疑交易报告、与身份不明客户交易 / 开立假名账户、泄露反洗钱保密信息、拒绝阻碍监管检查、提供虚假调查材料。
+处罚：机构 20 万 - 50 万元，直接责任人 1 万 - 5 万元。
+2. 造成实际洗钱后果
+机构罚款 50 万 - 500 万元，责任人 5 万 - 50 万元。
+3. 情节特别严重
+监管可责令机构停业整顿、吊销保险经营许可证；建议取消责任人任职资格、终身禁止从事金融行业。
+4. 高发违规数据（2022 年）
+处罚笔数最高项：未按规定履行客户身份识别义务；其次为未持续识别客户、未上报可疑交易、多项合规违规叠加。
+四、公司内部三套问责制度
+1. 《保险销售人员违规行为处理规定》
+违规扣分制：未落实反洗钱识别、可疑交易上报扣 10-12 分；伪造人脸、虚假证件、篡改客户信息扣 12 分；泄露、倒卖客户隐私保单信息扣 10-12 分；默许客户填写虚假职业、地址信息扣 7-9 分；记分配套处理：绩效扣款、取消晋升、限制评优、解除代理合同。
+2. 《员工违规违纪行为处理规定（2020 修订）》
+机构 / 员工因反洗钱违规被行政机关处罚，一律追责对应责任人；
+利用职务便利协助他人洗钱：记过至撤职，情节严重直接开除；
+三类严重违规：大额交易月报迟报率超 5%、可疑交易不分析直接排除、与涉恐制裁名单客户交易，处分从警告直至开除；
+泄露客户资料：造成公司损失 10 万以下记过 / 大过；损失 10 万以上、造成恶劣影响撤职或开除。
+3. 《案件责任追究实施细则》
+案件覆盖三类：触犯刑法洗钱犯罪、监管重大行政处罚、严重违规造成重大损失 / 系统性风险；
+三类追责手段可单独或合并执行：
+纪律处分（从轻到重）：警告、记过、记大过、降级、撤职、开除
+组织处理：批评、通报批评、调岗、停职、引咎辞职、免职
+经济处分：扣减薪酬、佣金、绩效
+五、刑事责任（《刑法》第 191 条洗钱罪）
+1. 七类上游犯罪
+毒品、黑社会性质组织、恐怖活动、走私、贪污贿赂、破坏金融管理秩序、金融诈骗犯罪。
+2. 五类洗钱犯罪行为
+提供资金账户；将财产转换为现金、票据、有价证券；转账转移资金；跨境转移资产；其他掩饰隐瞒非法所得的手段。
+3. 量刑标准
+一般情节：没收违法所得，5 年以下有期徒刑 / 拘役，并处或单处罚金；
+情节严重：5-10 年有期徒刑，并处罚金；
+单位犯罪：对公司罚金，直接主管、销售人员等同自然人标准追责。
+4. 终身附加影响
+留有刑事案底，本人及子女入党、参军、报考军警院校、特殊岗位公务员政审全部受限。
+模块三：销售人员反洗钱五大核心实操工作
+一、正确认识洗钱风险
+洗钱定义：隐瞒、掩饰犯罪收益真实来源与性质，通过各类金融手段使非法财产形式合法化，让犯罪分子合法享用不法收益。
+上游犯罪严峻现状：毒品、涉黑、贪污贿赂、电信网络诈骗、网络赌博、传销等案件多年合计超 102 万件，涉案处置财产超 3 万亿元，大量非法资金借助保险渠道洗白。
+监管环境：人民银行持续加大现场检查、以案倒查力度，处罚频次、金额逐年提升，合规红线持续收紧。
+工作定位：反洗钱是打击经济犯罪、维护国家与群众根本利益、保障金融市场稳定、履行国际承诺的核心制度保障；所有销售人员必须树立 "洗钱风险就在身边" 的高度警惕，完整履行法定义务。
+二、做好宣传与提醒（面向客户，化解客户抵触）
+（一）提醒客户保护自身，远离洗钱陷阱（3 条必告知）
+绝不出租、出售、出借本人身份证、银行卡、U 盾、支付账户；否则会被犯罪分子利用，个人征信、声誉受损，甚至沦为洗钱共犯承担法律责任。
+不以自身名义替他人购买保单、代他人转账 / 取现；切勿贪图小额报酬出借身份、账户，极易构成洗钱帮助犯。
+仅选择正规持牌金融机构，远离地下钱庄、空壳公司、假名托管账户；不轻信高息、免费资金诱惑，警惕网络洗钱陷阱。
+（二）提醒客户主动配合身份核查（4 项要求）
+办理保险业务必须出示本人有效身份证；企业客户同步提供营业执照、股权证明；
+完整如实填报信息：姓名、证件有效期、职业、常住地址、工作单位、联系方式；
+配合电话、信函、线上回访核验真实身份；
+如实配合工作人员对保费资金来源、投保目的等合规问询。
+补充洗钱典型路径警示：犯罪分子通过多层个人账户归集非法资金，购买大额寿险后短期退保取现，模糊资金性质、来源、实际受益人，完成洗白；务必告知客户切勿参与此类操作。
+三、全面了解我们的客户（客户尽职调查，自然人 + 法人完整识别）
+（一）自然人客户必须登记完整身份信息
+姓名、性别、国籍、职业、住所地、常住地（两地不一致需单独登记）、联系方式、证件类型、证件号码、证件有效期；所有业务均留存基础身份信息。
+（二）法人 / 个体工商户（非自然人）完整识别要求
+基础证照信息：机构名称、住所、经营范围、组织机构代码、税务登记号、营业执照名称 / 编号 / 有效期；
+关键人员信息：法定代表人、实际控制人、控股股东、授权经办人身份信息；
+受益所有人穿透判定规则（核心）：直接 / 间接持股、表决权超 25% 的自然人，判定为受益所有人；无 25% 以上持股自然人的，依次识别实际控制经营的自然人、高级管理人员为受益所有人；材料收集：营业执照、公司章程、各层级股权证明，逐层穿透追溯至最终自然人受益所有人。
+（三）全维度客户风险排查清单
+基础身份：资产、收入构成、资金合法来源、常住地、工作单位；
+交易匹配度：投保动机、保费金额、缴费频率是否与客户收入、身份匹配；
+受益关系：实际投保人、被保人、受益人，排查代投保、被胁迫投保等异常；
+第三方关联：代收代付人员、变更投保人 / 受益人、委托代办的受托人及委托原因；
+负面风险信息：是否参与非法集资、传销、涉黑涉恶、命中监管制裁名单；
+资金异常线索：大额现金缴费、无法合理解释资金来源。
+（四）操作要求
+信息存疑时，要求客户提供收入流水、资产证明等补充佐证材料；
+发现客户交易、身份明显不符、涉嫌洗钱，第一时间上报公司反洗钱岗位人员。
+四、依法合规展业与服务（业务量化标准 + 特殊场景规则）
+（一）三大业务大额交易识别阈值
+新投保业务：现金投保单个被保人保费≥2 万元；转账投保单个被保人保费≥20 万元；操作：核对投保人、被保人、指定受益人身份证，登记留存复印件，确认投保人与被保人亲属 / 法定关系。
+保全、理赔给付业务：单次给付保险金≥1 万元；操作：核对受益所有人身份证，登记留存复印件，确认受益人与投保人关系。
+退保业务：退还保费 / 保单现金价值≥1 万元；操作：核验退保申请人身份证、保险合同原件，确认申请人真实身份。
+（二）5 类强制重新识别客户场景
+自然人更名、更换身份证、证件号码变更；企业客户变更法人、经营范围、注册资本；
+企业股权架构、实际受益所有人发生实质变更；
+投保、缴费、退保行为异常，涉嫌洗钱、恐怖融资；
+客户命中监管监控名单、权威媒体公开曝光洗钱风险人员；
+原有客户信息前后矛盾、证件过期、真实性存疑。
+重新识别配套措施：要求客户补充身份证、收入流水、资产证明；核实证件有效期、住址、单位、投保目的、保费来源；高风险客户可实地走访、侧面调查；若怀疑客户涉嫌洗钱，继续核查会泄露风险线索，可终止业务并立即上报反洗钱专员。
+（三）高风险客户特殊规则
+客户存在明显洗钱风险特征、刻意规避身份识别标准、怀疑涉嫌违法犯罪，无论交易金额大小，均执行完整尽职调查，并同步上报反洗钱岗位。
+（四）第三方收付费业务规则
+涉及第三方代收、代付保费 / 保险金，无论金额大小，必须对第三方开展完整身份识别：确认第三方与投保人 / 权益人关系、登记身份信息、留存证件复印件与全部交易记录。
+（五）身份不明客户处置规则
+无法识别客户真实身份、怀疑交易涉及洗钱 / 恐怖融资，不得建立、维持保险业务关系，同步上报本级反洗钱岗位。
+（六）客户关系确认方式
+核对户口本、结婚证等关系证明文件；实地走访查验；获取客户书面关系声明；其他合规方式；完整留存全部证明资料。
+（七）客户沟通话术要求
+向客户收集身份、资产资料、填写尽职调查表时，耐心解释仅为业务办理需要，不得直接透露反洗钱相关要求，避免引发客户抵触。
+五、严格执行反洗钱保密规定（红线条款）
+1. 五类信息全程保密
+客户身份资料、身份信息、交易记录；无法律授权，不得向任何单位、个人提供；
+客户洗钱风险等级，严禁向客户、无关内部人员泄露；
+大额交易、可疑交易上报、名单命中、监测分析相关全部信息；
+公司反洗钱监测指标、风控措施，仅限反洗钱岗位人员知悉；
+监管、司法协查全部信息：协查事项、过程、结果严格保密，资料仅移交办案调查人员，禁止外传。
+2. 违反保密的双重处罚
+监管行政处罚：对公司单笔罚款 20 万 - 50 万元；对个人单笔罚款 1 万 - 5 万元；监管可建议取消个人任职资格、终身禁止从事金融行业。
+公司内部问责：记分、绩效扣款、取消晋升、限制评优、解除代理 / 劳动合同；情节严重给予记过、撤职、开除处分，同步落实经济、组织、纪律多重处分。
+课程总结
+反洗钱是《反洗钱法》强制规定的保险机构法定义务，同时是企业履行社会责任、维护品牌口碑、稳健经营、保障客户资金安全的内在核心要求。
+当前金融行业处于持续严监管态势，销售人员一旦反洗钱履职缺位，会触发国际、经营、监管、内部、刑事多层负面后果，损害个人、团队、公司多方利益。
+全体销售人员必须落实五大核心工作：正确认知洗钱风险、面向客户做好反洗钱宣传提醒、全面尽职调查客户、全流程依法合规展业、严守反洗钱保密红线；和客户共同参与反洗钱工作，助力金融安全与社会稳定。
+新人备考落地速记要点
+核心框架：4 大反洗钱理由→5 层违规后果→5 项销售实操工作；
+必背数字阈值：现金投保 2 万、转账投保 20 万，理赔 / 退保 1 万元触发完整身份尽调；
+法人核心考点：持股超 25% 自然人判定为受益所有人，必须逐层穿透识别；
+最高处罚红线：泄露反洗钱保密信息、不做客户身份识别、协助客户洗钱，可直接开除 + 终身禁入金融行业，严重追究刑事责任；
+日常展业底线：大额业务必核验原件、第三方代收代付必识别、高风险客户不论金额全部上报、全程严守保密要求。`;
+
+const DUAL_RAW_CONTENT = `# 个险渠道"双录"工作及流程介绍（2025年3月）完整版培训讲义
+## 前置学习简易概要（学习总览）
+### 一、学习核心总览
+本次课程围绕保险个险渠道双录全流程开展学习，核心是掌握监管要求、APP操作、线下/远程完整录制、质检整改、违规处罚全套规范：
+双录定义核心：投保人填写投保单同步录音录像留存销售全流程，实现销售行为可回放、信息可查询、责任可追溯，属于银保监会强制监管要求；目前全国21省全面推行双录，8省试点，覆盖人群、产品范围持续拓宽。
+基础录制红线：业务员、投保人、被保人（如有）必须全程出镜；视频真实完整无剪辑，全程客户自主普通话作答，严禁代答、代签字、诱导客户。
+工具载体：中国人寿双录APP为操作核心，内置练习、工单管理、证件维护、问题反馈、多音字读音设置功能。
+全流程逻辑：录前准备到录中7大标准节点录制到录前智能预质检、单次自主整改到上传视频到后台人工质检，不合格可线上整改；支持线下现场录制、远程双录2.0线上会议录制两种模式，两种模式录制标准一致。
+风险底线：代操作、虚假录像、夸大收益、阻拦客户阅读条款等均属违规，个人会记分扣款通报，机构违规将收到监管提示函。
+# 封面
+标题：个险渠道"双录"工作及流程介绍
+时间：2025年3月
+# 第一章 双录基础概念与嵌入投保流程
+## 1.1 何谓双录
+### (一) 双录释义
+双录是指为贯彻落实《保险销售行为可回溯管理办法》及相关制度要求，规范保险销售服务行为，保护客户和销售人员的权益，在投保过程中，通过录音录像等技术手段采集视听资料、电子数据的方式，记录和保存保险销售过程关键环节，实现销售行为可回放、重要信息可查询、问题责任可确认。
+### (二) 录制时点
+统一在投保人填写投保单(含电子化投保单)时集中录制，不得提前或延后录制。
+### (三) 双录嵌入投保全流程
+信息采集到判断是否需要双录；无需双录直接进入出单环节；需要双录则执行双录操作后出单；出单后审核投保资料(核验双录影像加投保资料)到核保通过到收费成功到合同成立到合同打印到回执核销到保单落地
+# 第二章 双录监管制度与录制合规总要求
+## 2.1 个人代理业务实施双录的相关监管制度
+### 一、全国性监管制度
+《保险销售行为可回溯管理暂行办法》加配套通知：核心要求是明确录制范围、录制内容、质检标准、影像储存规则。强制双录适用范围(个人代理渠道)：销售投资连结保险产品必须双录；向60周岁(含)以上投保人销售保险期间超过一年的人身保险产品必须双录。
+《关于规范互联网保险销售行为可回溯管理的通知》
+《关于进一步规范保险机构互联网人身保险业务有关事项的通知》：互联网业务要求线上完整留存销售操作页面；线上线下融合业务同时遵守线上、线下监管规则，必须完成面对面双录。
+### 二、地方性监管制度(截至2025年3月)
+21个省份实施全面双录，8个省份开展双录试点；年龄限制放宽：向60周岁以下投保人销售保险期间超一年人身险产品同样需要双录；产品期限放宽：部分地区保险期间不超过一年的人身险产品也强制要求双录；录制内容增加：新增专属播报内容。
+## 2.2 个人代理业务录制要求概述
+### (一) 录制主体(必须全部出镜)
+销售人员本人、投保人、被保险人(如有)。以死亡为给付保险金条件的险种必须取得被保险人书面同意；被保险人为未成年人由其法定监护人代替出镜录制；部分地区监管硬性要求被保险人全程出镜。
+### (二) 录制流程合规标准
+严格按照属地监管规定的环节、标准话术录制，录制主体本人全程出镜，流程完整；每一笔投保单独立录制一次。音视频必须真实、完整、连续，可清晰识别人员面部特征、交谈语音、证件、签字动作；录制完成后严禁任何剪辑、修改操作。录制前必须提前取得客户录制同意；销售人员不得引导、代替客户作答。
+### (三) 录制、上传、整改、处罚全规则
+仅可在填写投保单时集中录制；录制结束先回看预质检，确认无问题后及时上传视频；质检发现不合格问题原则上5个工作日内完成整改，最长不超过15个工作日；虚假录像、代客户操作、误导客户等需撤销对应投保单，依据公司规定对销售人员记分处罚：普通违规7-9分，情节严重9-12分。
+# 第三章 个人代理业务全流程与双录APP功能模块
+## 3.1 个人代理业务双录三层流程总览
+### 1. 新单承保全流程
+信息采集到是否双录判断到双录(如需)到出单到投保资料审核到核保、收费到合同成立到打印合同到回执核销到保单落地
+### 2. 双录质检总流程
+智能投保录单到双录APP录制到投保资料上传到视频资料人工质检到(存在问题)进入整改环节
+### 3. 单条双录录制操作流程
+登录双录APP到扫码或跳转启动录制到环境监测校验到正式录制全流程到智能预质检到(存在问题)自主整改到回看确认无误后上传视频
+## 3.2 双录APP全部核心功能模块介绍
+### 模块1：首页顶部宣导资料入口
+首页顶部banner宣传栏，点击可查看最新双录运营通知、功能推广、年度双录账单、质检标准化等。
+### 模块2：销售人员证件信息模块
+首页固定展示销售人员头像、个人基础信息、执业证件审核状态。
+### 模块3：首页问题反馈入口
+反馈分类：系统性能、信息采集、录制问题、视频整改、操作体验、其他问题；支持查看历史全部反馈记录。
+### 模块4：作业管理「我的录制」(核心工作台)
+展示四类录制视频实时数量：待上传、待质检、待整改、已完成。列表可查看每笔投保单号、录制时间、重录或查看详情。
+### 模块5：个人中心(右下角「我的」入口)
+可解绑登录手机号、修改登录密码；编辑个人信息完善双录注册全部资料，包含个人照片、姓名、性别、资格证号、证件有效期等信息。
+### 模块6：通关练习功能(首页快捷按钮)
+正式投保前模拟完整录制流程，熟悉标准话术、操作逻辑，降低正式录制驳回率；支持扫描e店二维码或手工录入投保单信息两种练习方式。
+# 第四章 线下本地双录完整操作全流程
+## 4.1 录前环节全套准备工作
+### 一、系统注册准备工作
+提前下载中国人寿双录APP；首次登录完成注册，身份选择国寿业务员；注册登录后编辑个人信息：上传本人无美颜近期正面照片，填写个人和执业证件信息，上传身份证和执业证影像提交后台审核；证件审核通过才可开展双录录制。
+### 二、多音字播报配置(按需设置)
+进入我的页面到语音播报设置；点击对应多音字展开全部可选读音，单选勾选正确读音；修改后在本手机所有投保单统一生效。
+### 三、APP两种登录方式
+主推登录：统一e店账号登录(14位e店工号加密码)；备用登录：双录注册手机号加注册密码登录。
+### 四、两种开启双录录制的方式
+跳转开启：e店投保页面点击去双录自动跳转；扫码开启：打开双录APP首页点击扫码双录扫描投保单二维码。
+### 五、录制前环境检测(强制步骤)
+APP自动校验光线、收音、画面清晰度、人员同框等；检测合格进入温馨提示页面；不合格调整后重新检测。
+### 六、录制前温馨提示页面
+告知客户本次录制节点总数量和预计录制时长；建议客户使用普通话回答问题；客户确认后点击开始录制。
+### 七、客户线下提前准备工作
+提前约定录制时间，提醒客户携带投保人、被保人身份证原件；选择明亮、安静、画面清晰的录制地点。
+## 4.2 录中环节——7大标准录制节点
+### 节点1：征求投保人意见
+话术：XX先生/女士，您好！为规范保险销售从业人员的销售行为，也为了更好地保护您的合法权益，根据银保监会有关规定，我们将以录音录像方式对销售过程关键环节予以记录。请问您是否同意？若不同意则本次销售流程终止。客户使用普通话答复同意或不同意。销售人员不得引导、代替客户作答。
+### 节点2：出示有效身份证明、告知本人所属机构
+身份证核验：向您销售的是中国人寿保险股份有限公司XX机构销售人员XX，这是我的有效身份证件，请您核对。执业证核验：这是我的保险销售执业证，请您核对。客户必须上下滑动完整浏览全部证件画面。
+### 节点3：与投保人对话(基础通用四项内容)
+客户用普通话答复是或不是。介绍保险产品信息；告知如实填写投保信息的法律要求；说明保险责任；说明犹豫期及退保损失。
+### 节点4：与投保人对话(特别情形分产品类型)
+人身新型保险产品话术(专属商业养老保险、分红险、万能险、投连险各有专属话术)；健康保险产品话术；以死亡为给付条件的产品需被保人答复。
+### 节点5：出示产品说明书、保险条款并请投保人阅读
+客户必须上下滑动完整翻阅单证，阅读进度达100%才可进入下一环节。
+### 节点6：客户签字确认
+必须客户本人签署，禁止代签；投保人与被保险人不是同一人需分别签字；被保险人为未成年人由监护人签字。
+### 节点7：签字类文件投屏核对加签字文件确认
+客户依次浏览全部单证确认签字无误，并口头确认签字为本人所签。
+## 4.3 录后环节全套规范
+### 一、智能预质检
+全部7个节点完成后点击智能质检按钮生成预质检报告；左侧展示每个节点结果，右侧展示整体结论；最终以后台人工审核为准。
+### 二、视频自整改(仅支持1次)
+勾选不合格节点点击重新录制；同一份保单仅能进行1次自整改。
+### 三、视频回看、上传投保资料
+回看核对画面、语音、签字；确认无误后点击上传视频；必须在监管规定时限内完成上传。
+# 第五章 双录人工质检、整改全流程
+## 4.4 双录质检及整改流程整体介绍
+### (一) 双录上传-两级审核流程
+上传视频后分两条路径：命中自核规则且无抽检则自动审核通过；命中校验异常或随机抽检则进入后台人工复核。
+### (二) 完整整改闭环流程
+查看审核结论到E店发起整改到双录APP补录到上传整改视频到重新提交人工复核。
+## 4.5 双录审核结论双端查看入口
+### 1.E店智能投保2.0(投保端)
+影像审核、双录审核任意一项不通过整张投保单即不通过。
+### 2.双录APP(录制端)
+单独展示各节点不合格原因和整改操作指引。
+## 4.6 双录分步整改操作步骤
+Step1 查看审核驳回意见完成资料整改；Step2 点击去双录跳转双录APP；Step3 完成问题节点补录(必须在监管时限内完成)；Step4 回看无误后上传提交二次复核。
+# 第六章 远程双录2.0线上录制流程
+## 4.7 远程双录2.0开启双录操作规范
+录中、录后、质检、整改规则与线下完全一致，仅入会、投屏环节有差异。
+### (一) 销售人员端(中国人寿双录APP)
+选择远程双录2.0，创建远程会议分享邀请码；等待全部客户入会后才可启动录制。
+### (二) 客户端(客户寿险APP)
+打开寿险APP进入远程双录模块，输入会议码选择身份后入会。
+### (三) 远程投屏录制核心操作
+销售人员发起投保人投屏，客户允许投屏后正式进入录中流程；中途退出需重录中断节点。
+# 第七章 双录常见违规行为与处罚措施
+## 4.8 常见违规行为及处罚措施
+### (一) 典型违规行为清单
+代替客户回答或签字；承诺合同外收益；出示虚假证件；阻拦客户阅读条款；非规定主体出镜；录制中断；收益夸大、期限误导、捆绑销售等。
+### (二) 双层处罚机制
+监管层面：机构面临监管问责、业务限制。公司内部：记分、经济扣款、全机构通报；频繁违规者强制执行必质检、必双录管控。
+`;
+
+
+// ============================================================
+// PARSER: text → structured sections
+// ============================================================
+function detectLevel(line) {
+  const trimmed = line.trim();
+  // Markdown headings
+  if (/^###\s+/.test(trimmed)) return 3;
+  if (/^##\s+/.test(trimmed)) return 2;
+  if (/^#\s+/.test(trimmed)) return 1;
+  if (!trimmed) return 0;
+  // H1: 模块X：, 前言, 课程总结, 新人备考...
+  if (/^(模块[一二三四五六七八九十]+)/.test(trimmed)) return 1;
+  if (/^(前言|课程总结|新人备考)/.test(trimmed)) return 1;
+  // H2: 一、二、 1. 2. etc.
+  if (/^[一二三四五六七八九十]+、/.test(trimmed)) return 2;
+  if (/^\d+\.\s/.test(trimmed) && !/^\d+\.\d+/.test(trimmed)) return 2;
+  // H3: （一）（二） 1.1 1.1.1
+  if (/^（[一二三四五六七八九十]+）/.test(trimmed)) return 3;
+  if (/^\d+\.\d+/.test(trimmed)) return 3;
+  return 0; // body
+}
+
+function parseTextToSections(text) {
+  const lines = text.split('\n');
+  const sections = [];
+  let stack = [];
+
+  lines.forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+
+    const level = detectLevel(trimmed);
+
+    if (level === 1) {
+      const sec = { level: 1, title: trimmed.replace(/^#+\s+/, ''), children: [], body: [] };
+      sections.push(sec);
+      stack = [sec];
+    } else if (level === 2 && stack.length >= 1) {
+      const sec = { level: 2, title: trimmed.replace(/^#+\s+/, ''), children: [], body: [] };
+      stack[0].children.push(sec);
+      stack = [stack[0], sec];
+    } else if (level === 3 && stack.length >= 2) {
+      const sec = { level: 3, title: trimmed, children: [], body: [] };
+      stack[1].children.push(sec);
+      stack = [stack[0], stack[1], sec];
+    } else {
+      if (stack.length > 0) {
+        stack[stack.length - 1].body.push(trimmed);
+      } else {
+        sections.push({ level: 0, title: '', children: [], body: [trimmed] });
+      }
+    }
+  });
+
+  return sections;
+}
+
+// ============================================================
+// RENDER: sections → DOM
+// ============================================================
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderSection(sec, parentId, depth) {
+  const div = document.createElement('div');
+  div.className = `aml-section level-${sec.level}`;
+
+  if (sec.level === 0) {
+    const body = document.createElement('div');
+    body.className = 'aml-body level-0-body open';
+    const content = document.createElement('div');
+    content.className = 'aml-content';
+    sec.body.forEach(b => {
+      const p = document.createElement('p');
+      p.textContent = b;
+      content.appendChild(p);
+    });
+    body.appendChild(content);
+    div.appendChild(body);
+    return div;
+  }
+
+  const head = document.createElement('div');
+  head.className = `aml-head level-${sec.level}`;
+  const toggle = document.createElement('span');
+  toggle.className = 'toggle-icon';
+  toggle.textContent = '▶';
+  const titleSpan = document.createElement('span');
+  titleSpan.textContent = sec.title;
+  head.appendChild(toggle);
+  head.appendChild(titleSpan);
+  div.appendChild(head);
+
+  const body = document.createElement('div');
+  body.className = `aml-body level-${sec.level}-body`;
+
+  if (sec.body.length > 0) {
+    const content = document.createElement('div');
+    content.className = 'aml-content';
+    sec.body.forEach(b => {
+      const p = document.createElement('p');
+      p.textContent = b;
+      content.appendChild(p);
+    });
+    body.appendChild(content);
+  }
+
+  const childDepth = depth + 1;
+  if (sec.children.length > 0) {
+    sec.children.forEach(child => {
+      body.appendChild(renderSection(child, sec.title, childDepth));
+    });
+  }
+
+  div.appendChild(body);
+
+  head.addEventListener('click', () => {
+    const isOpen = body.classList.contains('open');
+    if (isOpen) {
+      body.classList.remove('open');
+      toggle.classList.remove('open');
+    } else {
+      body.classList.add('open');
+      toggle.classList.add('open');
+    }
+  });
+
+  if (sec.level === 1) {
+    body.classList.add('open');
+    toggle.classList.add('open');
+  }
+
+  return div;
+}
+
+function renderAmlContent(containerId, text) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  const sections = parseTextToSections(text);
+  sections.forEach(sec => {
+    container.appendChild(renderSection(sec, '', 0));
+  });
+}
+
+// ============================================================
+// IMPORT CONTENT (from paste)
+// ============================================================
+
+// ============================================================
+// DATA PERSISTENCE
+// ============================================================
+function getDefaultData() {
+  return {
+    notes: [],
+    importedModules: {}
+  };
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* ignore */ }
+  return getDefaultData();
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let currentPage = 'home';
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.page === page);
+  });
+
+  currentPage = page;
+
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('mobile-open');
+  }
+
+  if (page === 'notes') renderNotes();
+  clearSearch();
+}
+
+// ============================================================
+// SIDEBAR TOGGLE
+// ============================================================
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const toggle = document.getElementById('sidebarToggle');
+
+  if (window.innerWidth <= 768) {
+    sidebar.classList.toggle('mobile-open');
+  } else {
+    sidebar.classList.toggle('collapsed');
+    document.getElementById('main').classList.toggle('expanded');
+    toggle.classList.toggle('shifted');
+  }
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function renderNotes() {
+  const data = loadData();
+  const container = document.getElementById('notes-timeline');
+  const badge = document.getElementById('note-count-badge');
+
+  if (!data.notes || data.notes.length === 0) {
+    container.innerHTML = `
+      <div class="note-empty">
+        <div class="icon">📝</div>
+        <p>还没有笔记，在上面添加一条吧</p>
+      </div>
+    `;
+    badge.style.display = 'none';
+    return;
+  }
+
+  badge.style.display = 'inline';
+  badge.textContent = data.notes.length;
+
+  const sorted = [...data.notes].sort((a, b) => new Date(b.time) - new Date(a.time));
+
+  container.innerHTML = '';
+  sorted.forEach((note) => {
+    const realIdx = data.notes.indexOf(note);
+    const card = document.createElement('div');
+    card.className = 'note-card';
+
+    const time = document.createElement('div');
+    time.className = 'note-time';
+    const d = new Date(note.time);
+    const pad = n => String(n).padStart(2, '0');
+    time.textContent = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    const text = document.createElement('div');
+    text.className = 'note-text';
+    text.textContent = note.text;
+
+    const actions = document.createElement('div');
+    actions.className = 'note-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'edit-btn';
+    editBtn.textContent = '✏️ 修改';
+    editBtn.onclick = () => editNote(realIdx);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'del-btn';
+    delBtn.textContent = '🗑️ 删除';
+    delBtn.onclick = () => deleteNote(realIdx);
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
+    card.appendChild(time);
+    card.appendChild(text);
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+function addNote() {
+  const input = document.getElementById('note-input');
+  const text = input.value.trim();
+  if (!text) {
+    showToast('请先输入笔记内容');
+    return;
+  }
+
+  const data = loadData();
+  data.notes.push({ text, time: new Date().toISOString() });
+  saveData(data);
+
+  input.value = '';
+  renderNotes();
+  showToast('✅ 笔记已保存');
+}
+
+function deleteNote(index) {
+  if (!confirm('确定删除这条笔记吗？')) return;
+  const data = loadData();
+  data.notes.splice(index, 1);
+  saveData(data);
+  renderNotes();
+  showToast('已删除');
+}
+
+function editNote(index) {
+  const data = loadData();
+  const note = data.notes[index];
+  if (!note) return;
+
+  const newText = prompt('修改笔记内容：', note.text);
+  if (newText === null) return;
+  const trimmed = newText.trim();
+  if (!trimmed) return;
+
+  note.text = trimmed;
+  note.time = new Date().toISOString();
+  saveData(data);
+  renderNotes();
+  showToast('✅ 笔记已更新');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+
+// ============================================================
+// SEARCH
+// ============================================================
+let _currentSearchTerm = '';
+
+function handleSearch() {
+  const input = document.getElementById('searchInput');
+  const term = input.value.trim();
+  
+  // Show/hide clear button
+  document.getElementById('searchClear').style.display = term ? 'inline' : 'none';
+  
+  // Debounce: delay search
+  clearTimeout(input._timer);
+  if (!term) {
+    clearSearch();
+    return;
+  }
+  input._timer = setTimeout(() => performSearch(term), 300);
+}
+
+function performSearch(term) {
+  clearSearchContent();
+  if (!term) return;
+  _currentSearchTerm = term;
+  
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(escaped, 'gi');
+  let totalMatches = 0;
+  const pageMatches = {};
+  
+  // Search each module
+  ['aml', 'dual'].forEach(module => {
+    const container = document.getElementById(module === 'aml' ? 'aml-content' : 'dual-content');
+    if (!container) return;
+    
+    const sections = container.querySelectorAll('.aml-section');
+    let modMatches = 0;
+    
+    sections.forEach(section => {
+      if (regex.test(section.textContent)) {
+        regex.lastIndex = 0;
+        modMatches++;
+        section.classList.add('search-match');
+        // Expand this section
+        const body = section.querySelector('.aml-body');
+        const toggle = section.querySelector('.toggle-icon');
+        if (body) body.classList.add('open');
+        if (toggle) toggle.classList.add('open');
+        // Expand all ancestors
+        let p = section.parentElement;
+        while (p && p !== container) {
+          if (p.classList.contains('aml-body')) {
+            p.classList.add('open');
+            const pt = p.closest('.aml-section')?.querySelector('.toggle-icon');
+            if (pt) pt.classList.add('open');
+          }
+          p = p.parentElement;
+        }
+      }
+    });
+    
+    if (modMatches > 0) {
+      pageMatches[module] = modMatches;
+      totalMatches += modMatches;
+    }
+  });
+  
+  if (totalMatches > 0) {
+    // Highlight matching text
+    document.querySelectorAll('.search-match').forEach(section => {
+      section.querySelectorAll('.aml-head, .aml-content p').forEach(el => {
+        // Only highlight visible elements to avoid performance issues
+        el.innerHTML = el.innerHTML.replace(regex, '<mark class="search-highlight">$1</mark>');
+      });
+    });
+    
+    // Navigate to the first page with matches
+    const firstPage = Object.keys(pageMatches)[0];
+    if (firstPage && currentPage !== firstPage) {
+      navigate(firstPage);
+    }
+    
+    // Scroll to first match
+    setTimeout(() => {
+      const first = document.querySelector('.search-match .aml-head');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+    
+    showToast(`\\uD83D\\uDD0D 找到 ${totalMatches} 处匹配`);
+  } else {
+    showToast('😕 未找到匹配内容');
+  }
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  _currentSearchTerm = '';
+  clearSearchContent();
+}
+
+function clearSearchContent() {
+  document.querySelectorAll('.search-match').forEach(el => el.classList.remove('search-match'));
+  document.querySelectorAll('.search-highlight').forEach(el => {
+    const parent = el.parentNode;
+    parent.replaceChild(document.createTextNode(el.textContent), el);
+    parent.normalize();
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  renderAmlContent('aml-content', AML_RAW_CONTENT);
+
+  // Render dual content
+  renderAmlContent('dual-content', DUAL_RAW_CONTENT);
+
+  renderNotes();
+
+  document.getElementById('note-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.ctrlKey) {
+      addNote();
+    }
+  });
+
+  console.log('🔒 保险入职 — Rida 的培训工具已加载');
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
